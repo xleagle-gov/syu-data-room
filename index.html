@@ -135,6 +135,9 @@
   .timeline li.next:before{background:var(--acc);border-color:var(--acc)}
   .timeline .d{font-weight:700;display:block}
   .timeline .x{color:#333}
+  .timeline .odds{display:inline-block;font-family:var(--sans);font-size:11px;font-weight:700;padding:1px 6px;border-radius:9px;margin-left:6px;background:#eef3f7;color:#0b6e99;cursor:help}
+  .timeline .odds.lo{background:#fbeeee;color:#b3261e}
+  .timeline .odds.mid{background:#fdf5e6;color:#9a6200}
   .timeline .k{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);margin-left:8px;font-weight:600}
   .live{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0;border:1px solid var(--txt);margin-top:14px}
   .live>div{padding:16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-family:var(--sans);font-size:13px}
@@ -417,7 +420,7 @@
   <div class="wrap">
     <div class="sec-label">09 · Obligations calendar</div>
     <h2>What is due, and when.</h2>
-    <p>Court, regulatory, operating and financing dates from public dockets and filings, in one list. Red dots are still ahead.</p>
+    <p>Court, regulatory, operating and financing dates from public dockets and filings, in one list. Red dots are still ahead. Badges on upcoming items are our estimate of the chance each happens on its stated date (hover for the basis).</p>
     <div class="filters"><select id="calKind"><option value="">All types</option></select><label class="note"><input type="checkbox" id="calFuture"> Upcoming only</label></div>
     <ul class="timeline" id="calList"></ul>
     <h3>Who regulates which segment</h3>
@@ -1277,6 +1280,27 @@ const COURT = [
   ['2026-12-18', '9th Cir.: answering briefs due from the United States and Sable.', 'https://www.courtlistener.com/docket/72224129/environmental-defense-center-et-al-v-pipeline-and-hazardous-materials/'],
   ['2027-01-20', '9th Cir.: reply briefs due. A merits ruling is unlikely before 2027.', 'https://www.courtlistener.com/docket/72224129/environmental-defense-center-et-al-v-pipeline-and-hazardous-materials/'],
 ].map(c => ({date: c[0], item: c[1], source_url: c[2], kind: 'Court'}));
+// Likelihood estimates (editorial judgment, Nov 30, 2026) that each item happens on its stated date
+const ODDS = [
+  [/answering briefs/i, '85%', 'On the stated date; a 30-day extension is common'],
+  [/reply briefs/i, '75%', 'Moves if the answering-brief date moves. 97% that no merits ruling comes before 2027'],
+  [/Platform Hondo restart/i, '35%', 'Within Q4 2026: one month left, with Perf Adds and LFC upgrades still to do'],
+  [/sweetening/i, '50%', 'Within Q4 2026'],
+  [/All producing Hondo wells/i, '30% · 15%', '~10,000 gross bopd from Hondo in Dec: 30%. Sales near 50,000 bopd: 15%'],
+  [/Q4 amortization/i, '95%', 'Contractual'],
+  [/emerging growth/i, '95%', 'Rule-based'],
+  [/cross-MSJ/i, '60%', 'On the stated date; district court hearings often move'],
+  [/due to lenders/i, '90%', 'Contractual'],
+  [/Full 3P/i, '65%', 'Within Q1 2027'],
+  [/exit fee/i, '95% · 60%', 'Date: 95%. Fee actually applies (loan not refinanced first): 60%'],
+  [/Term Loan B \(\$675MM/i, '95% · 25%', 'Date: 95%. Reached without an earlier refinancing: 25%'],
+  [/Exxon P&A/i, '90%', 'Expires by this date; new security will be needed'],
+  [/put \/ issuer call/i, '95%', 'Window opens on the date; whether it is used depends on the share price'],
+  [/convertible notes \(\$345MM\) maturity/i, '95% · 40%', 'Date: 95%. Notes still outstanding then: 40%'],
+  [/PHMSA ten-year Special Permit/i, '55%', 'Permit survives the California 9th Cir. challenge and runs its full term'],
+];
+const oddsOf = t => ODDS.find(o => o[0].test(t));
+const oddsBadge = t => { const o = oddsOf(t); if (!o) return ''; const n = parseInt(o[1]); return `<span class="odds ${n < 40 ? 'lo' : n < 70 ? 'mid' : ''}" title="Likelihood estimate: ${esc(o[2])}">${esc(o[1])}</span>`; };
 const calItems = COURT.concat((F && F.calendar || []).map(c => ({date: c.date, label: c.label, item: c.item, source_url: c.source_url, quote: c.quote, kind: c.kind || kindOf(c.item)})))
   .filter(c => /^\d{4}-\d{2}(-\d{2})?$/.test(c.date || ''))
   .sort((a, b) => a.date.localeCompare(b.date));
@@ -1288,7 +1312,7 @@ function renderCal(){
   const k = document.getElementById('calKind').value, fut = document.getElementById('calFuture').checked;
   document.getElementById('calList').innerHTML = cal.filter(c => (!k || c.kind === k) && (!fut || c.date >= today)).map(c => {
     const d = c.label || (c.date.endsWith('-28') && /expected|month-end/.test(c.item) ? mlabel(c.date.slice(0, 7)) : new Date(c.date + 'T12:00:00').toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}));
-    return `<li class="${c.date >= today ? 'next' : ''}"><span class="d">${d}<span class="k">${esc(c.kind)}</span></span><span class="x">${esc(c.item)}</span> <span class="src">${link(c.source_url)}</span></li>`;
+    return `<li class="${c.date >= today ? 'next' : ''}"><span class="d">${d}<span class="k">${esc(c.kind)}</span></span><span class="x">${esc(c.item)}${c.date >= today ? oddsBadge(c.item) : ''}</span> <span class="src">${link(c.source_url)}</span></li>`;
   }).join('');
 }
 ['calKind', 'calFuture'].forEach(id => document.getElementById(id).addEventListener('input', renderCal));
