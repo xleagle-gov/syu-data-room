@@ -427,7 +427,7 @@
     <table class="juris">
       <tr><th>Segment</th><th>Route</th><th>Regulator today</th><th>Open items</th></tr>
       <tr><td>Offshore SYU lines</td><td>Hondo, Harmony, Heritage to LFC</td><td>MMA (formerly BSEE), federal OCS</td><td>Hondo: final paperwork filed; MMA physical inspection and first production scheduled for Nov 2026 (Sable, Nov 9)</td></tr>
-      <tr><td>CA-324 (former Line 901)</td><td>LFC to Gaviota Pump Station</td><td>PHMSA, per Aug 19, 2026 C.D. Cal. order replacing OSFM in the consent decree</td><td>Jurisdiction merits at 9th Cir.; Coastal Commission SB 237 notice (no hearing set as of Aug 10)</td></tr>
+      <tr><td>CA-324 (former Line 901)</td><td>LFC to Gaviota Pump Station</td><td>PHMSA, per Aug 19, 2026 C.D. Cal. order replacing OSFM in the consent decree</td><td>Jurisdiction merits at 9th Cir.; Coastal Commission SB 237 notice (no hearing set as of Aug 10). NOAA's Dec 9, 2026 CZMA evaluation calls the Commission's Sable permit demands unwarranted and suspends federal coastal funding; decertification of the state program possible from Jan 2027 (<a href="https://coast.noaa.gov/data/czm/media/california-cmp.pdf" target="_blank" rel="noopener">NOAA</a>)</td></tr>
       <tr><td>CA-325 (former Line 903)</td><td>Gaviota to Pentland via Sisquoc; crosses Gaviota State Park</td><td>PHMSA, same order</td><td>State Parks appeal of the Aug 19 order (filed Aug 21); jurisdiction merits at 9th Cir.</td></tr>
     </table>
   </div>
@@ -1279,9 +1279,15 @@ const COURT = [
   ['2026-11-09', '9th Cir.: California and environmental petitioners\' opening briefs due.', 'https://www.courtlistener.com/docket/72224129/environmental-defense-center-et-al-v-pipeline-and-hazardous-materials/'],
   ['2026-12-18', '9th Cir.: answering briefs due from the United States and Sable.', 'https://www.courtlistener.com/docket/72224129/environmental-defense-center-et-al-v-pipeline-and-hazardous-materials/'],
   ['2027-01-20', '9th Cir.: reply briefs due. A merits ruling is unlikely before 2027.', 'https://www.courtlistener.com/docket/72224129/environmental-defense-center-et-al-v-pipeline-and-hazardous-materials/'],
-].map(c => ({date: c[0], item: c[1], source_url: c[2], kind: 'Court'}));
+  ['2026-11-30', 'California\'s three coastal agencies file a 99-page rebuttal to NOAA\'s draft CZMA evaluation; the Sable SB 237 question stays with Sable\'s own suit against the State.', 'https://documents.coastal.ca.gov/assets/federal-consistency/CA-Coastal-Mgmt-Program-Comments-Rebuttal-2026-Draft-Evaluation%20Findings-11-30-2026.pdf', 'Regulatory'],
+  ['2026-12-09', 'NOAA final CZMA evaluation (111 pp.): California coastal program out of compliance, new federal coastal funding suspended. Cites the $18MM Coastal Commission penalty on Sable and permit demands for Santa Ynez Pipeline repairs already approved by BSEE and Santa Barbara County.', 'https://coast.noaa.gov/data/czm/media/california-cmp.pdf', 'Regulatory'],
+  ['2027-01-08', 'NOAA deadline: California must state publicly that the Coastal Commission will not categorically oppose legally permitted activities. The Commission expects a decertification attempt as early as January.', 'https://www.federalregister.gov/documents/2026/12/10/2026-25063/notice-of-availability-of-evaluation-findings-for-the-california-coastal-zone-management-program', 'Regulatory'],
+  ['2027-03-31', 'NOAA corrective action: Coastal Commission must offer Sable a virtual meeting (Jan to Mar 2027) on the Santa Ynez Pipeline System and regulatory burden.', 'https://coast.noaa.gov/data/czm/media/california-cmp.pdf', 'Regulatory'],
+].map(c => ({date: c[0], item: c[1], source_url: c[2], kind: c[3] || 'Court'}));
 // Likelihood estimates (editorial judgment, Nov 30, 2026) that each item happens on its stated date
 const ODDS = [
+  [/will not categorically oppose/i, '30%', 'California has said it will fight the finding (Dec 10, 2026); a court challenge is more likely than a statement by Jan 8'],
+  [/virtual meeting \(Jan to Mar 2027\)/i, '60%', 'Low-cost corrective action; an offer is not a settlement, and the 9th Cir. and SB 237 cases go on regardless'],
   [/answering briefs/i, '85%', 'On the stated date; a 30-day extension is common'],
   [/reply briefs/i, '75%', 'Moves if the answering-brief date moves. 97% that no merits ruling comes before 2027'],
   [/Platform Hondo restart/i, '35%', 'Within Q4 2026: one month left, with Perf Adds and LFC upgrades still to do'],
